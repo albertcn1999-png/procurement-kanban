@@ -22,24 +22,53 @@ const TABLE_ITEM  = 'tbldqP8Gegacb2OZ';   // 采购项目
 let accessToken = '';
 let tokenExpireAt = 0;
 
-// 获取 tenant_access_token
+// 带重试机制的 HTTP 请求（解决海外服务器访问飞书 API 不稳定问题）
+async function fetchWithRetry(url, opts, maxRetries = 5) {
+  let lastError;
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      if (attempt > 0) {
+        const delay = 1000 * attempt;  // 递增等待：1s, 2s, 3s, 4s
+        console.log(`[Retry ${attempt}/${maxRetries}] ${opts.method || 'GET'} ${url} — waiting ${delay}ms`);
+        await new Promise(r => setTimeout(r, delay));
+      }
+      const res = await fetch(url, { ...opts, timeout: 30000 });
+      if (!res.ok && res.status !== 200) {
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      }
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (parseErr) {
+        throw new Error('Invalid JSON response: ' + text.substring(0, 200));
+      }
+    } catch (e) {
+      lastError = e;
+      console.error(`[Attempt ${attempt + 1}/${maxRetries}] Error: ${e.message}`);
+    }
+  }
+  throw lastError || new Error('Max retries reached');
+}
+
+// 获取 tenant_access_token（带重试）
 async function getAccessToken() {
   if (accessToken && Date.now() < tokenExpireAt) return accessToken;
-  const res = await fetch('https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal', {
+  console.log('[Token] Requesting new access token...');
+  const data = await fetchWithRetry('https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ app_id: FEISHU_APP_ID, app_secret: FEISHU_APP_SECRET })
   });
-  const data = await res.json();
   if (data.code === 0) {
     accessToken = data.tenant_access_token;
     tokenExpireAt = Date.now() + (data.expire - 60) * 1000;
+    console.log('[Token] Token obtained successfully');
     return accessToken;
   }
   throw new Error('Failed to get access token: ' + JSON.stringify(data));
 }
 
-// 通用飞书 Bitable API 请求
+// 通用飞书 Bitable API 请求（带重试）
 async function feishuRequest(method, path, body) {
   const token = await getAccessToken();
   const url = 'https://open.feishu.cn/open-apis/bitable/v1/apps/' + BASE_TOKEN + path;
@@ -51,8 +80,7 @@ async function feishuRequest(method, path, body) {
     }
   };
   if (body) opts.body = JSON.stringify(body);
-  const res = await fetch(url, opts);
-  return res.json();
+  return fetchWithRetry(url, opts);
 }
 
 // 从飞书字段值中提取文本
