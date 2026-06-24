@@ -1,0 +1,23 @@
+[
+  {"name":"采购编号","type":"auto_number","style":{"rules":[{"type":"text","text":"CG-"},{"type":"incremental_number","length":3}]}},
+  {"name":"采购物品","type":"text"},
+  {"name":"申请部门","type":"select","multiple":false,"options":[{"name":"行政部","hue":"Blue"},{"name":"IT部","hue":"Purple"},{"name":"采购部","hue":"Orange"},{"name":"市场部","hue":"Green"},{"name":"财务部","hue":"Carmine"}]},
+  {"name":"申请人","type":"text"},
+  {"name":"采购负责人","type":"text"},
+  {"name":"数量","type":"number","style":{"type":"plain","precision":0}},
+  {"name":"供应商","type":"text"},
+  {"name":"申请日期","type":"datetime","style":{"format":"yyyy-MM-dd"}},
+  {"name":"期望到货日期","type":"datetime","style":{"format":"yyyy-MM-dd"}},
+  {"name":"当前进度","type":"select","multiple":false,"options":[
+    {"name":"待采购","hue":"Blue","lightness":"Lighter"},
+    {"name":"询价中","hue":"Blue","lightness":"Light"},
+    {"name":"待确认","hue":"Wathet","lightness":"Light"},
+    {"name":"已下单","hue":"Orange","lightness":"Lighter"},
+    {"name":"运输中","hue":"Orange","lightness":"Light"},
+    {"name":"已到货","hue":"Green","lightness":"Lighter"},
+    {"name":"已完成","hue":"Green","lightness":"Light"},
+    {"name":"异常","hue":"Red","lightness":"Light"}
+  ]},
+  {"name":"备注","type":"text"},
+  {"name":"附件","type":"attachment"}
+]

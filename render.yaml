@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: procurement-kanban
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: FEISHU_APP_ID
+        value: cli_aab2676a053e5bc4
+      - key: FEISHU_APP_SECRET
+        sync: false
+      - key: NODE_ENV
+        value: production

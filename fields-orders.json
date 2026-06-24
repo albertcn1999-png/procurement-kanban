@@ -1,0 +1,13 @@
+[
+  {"name":"订单编号","type":"auto_number","style":{"rules":[{"type":"text","text":"PO-"},{"type":"incremental_number","length":3}]}},
+  {"name":"订单名称","type":"text"},
+  {"name":"申请部门","type":"select","multiple":false,"options":[{"name":"行政部","hue":"Blue"},{"name":"IT部","hue":"Purple"},{"name":"采购部","hue":"Orange"},{"name":"市场部","hue":"Green"},{"name":"财务部","hue":"Carmine"}]},
+  {"name":"订单负责人","type":"text"},
+  {"name":"申请日期","type":"datetime","style":{"format":"yyyy-MM-dd"}},
+  {"name":"订单状态","type":"select","multiple":false,"options":[
+    {"name":"进行中","hue":"Blue","lightness":"Lighter"},
+    {"name":"已完成","hue":"Green","lightness":"Light"},
+    {"name":"已关闭","hue":"Gray","lightness":"Light"}
+  ]},
+  {"name":"备注","type":"text"}
+]
